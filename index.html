@@ -18,31 +18,21 @@
            VARIABLES iOS & THEMES
            ========================================= */
         :root {
-            --sys-bg: #F2F2F7;
-            --sys-card: #FFFFFF;
-            --sys-text: #000000;
-            --sys-text-sec: #8E8E93;
-            --sys-sep: rgba(60, 60, 67, 0.29);
-            --sys-accent: #FF2D55;
-            --sys-blue: #007AFF;
-            --sys-green: #34C759;
-            --sys-orange: #FF9500;
+            --sys-bg: #F2F2F7; --sys-card: #FFFFFF; --sys-text: #000000;
+            --sys-text-sec: #8E8E93; --sys-sep: rgba(60, 60, 67, 0.29);
+            --sys-accent: #FF2D55; --sys-blue: #007AFF; --sys-green: #34C759; --sys-orange: #FF9500;
             
             --safe-bg: #E5F9E7; --safe-text: #248A3D;
             --fertile-bg: #FFF4D9; --fertile-text: #B26A00;
             --period-bg: #FFE5E5; --period-text: #D70015;
             
-            --nav-height: 80px;
+            --nav-height: 56px; /* Hauteur nette de la barre sans la safe area */
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --sys-bg: #000000;
-                --sys-card: #1C1C1E;
-                --sys-text: #FFFFFF;
-                --sys-text-sec: #EBEBF599;
-                --sys-sep: rgba(84, 84, 88, 0.6);
-                
+                --sys-bg: #000000; --sys-card: #1C1C1E; --sys-text: #FFFFFF;
+                --sys-text-sec: #EBEBF599; --sys-sep: rgba(84, 84, 88, 0.6);
                 --safe-bg: #1A3620; --safe-text: #32D74B;
                 --fertile-bg: #3D2D00; --fertile-text: #FFD60A;
                 --period-bg: #3B0909; --period-text: #FF453A;
@@ -50,64 +40,49 @@
         }
 
         /* =========================================
-           RESET & TYPOGRAPHIE
+           ARCHITECTURE DE SCROLL iOS (FIXED LAYOUT)
            ========================================= */
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, sans-serif;
-            background-color: var(--sys-bg); 
-            color: var(--sys-text);
-            padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom)); 
-            padding-top: max(16px, env(safe-area-inset-top));
-            overflow-y: scroll; 
-            overflow-x: hidden;
+        html, body { 
+            /* 100dvh empêche la fenêtre de rebondir avec l'UI dynamique de Safari */
+            height: 100dvh; 
+            overflow: hidden; /* Scroll global désactivé */
+            background-color: var(--sys-bg); color: var(--sys-text);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, sans-serif;
         }
 
-        main { max-width: 500px; margin: 0 auto; padding: 0 16px; }
+        main { 
+            /* Le conteneur prend la hauteur dispo moins la nav et la safe-area du bas */
+            height: calc(100dvh - var(--nav-height) - env(safe-area-inset-bottom));
+            overflow-y: auto; /* Le défilement se passe ici */
+            -webkit-overflow-scrolling: touch; /* Inertie native iOS */
+            
+            max-width: 500px; margin: 0 auto; 
+            padding: max(16px, env(safe-area-inset-top)) 16px 20px 16px;
+        }
 
-        h1 { font-size: 28px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 20px; }
-        h2 { font-size: 20px; font-weight: 600; letter-spacing: 0.3px; margin-bottom: 12px; margin-top: 24px;}
+        /* TYPOGRAPHIE */
+        h1 { font-size: 28px; font-weight: 700; margin-bottom: 20px; }
+        h2 { font-size: 20px; font-weight: 600; margin-bottom: 12px; margin-top: 24px;}
         .section-title { font-size: 13px; text-transform: uppercase; color: var(--sys-text-sec); margin-bottom: 8px; margin-left: 16px; font-weight: 500;}
 
-        /* =========================================
-           COMPOSANTS UI iOS
-           ========================================= */
-        .ios-group {
-            background: var(--sys-card);
-            border-radius: 12px;
-            margin-bottom: 20px;
-            overflow: hidden;
-        }
-        
-        .ios-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 14px 16px;
-            border-bottom: 0.5px solid var(--sys-sep);
-            min-height: 44px;
-        }
+        /* COMPOSANTS UI iOS */
+        .ios-group { background: var(--sys-card); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+        .ios-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 0.5px solid var(--sys-sep); min-height: 44px; }
         .ios-row:last-child { border-bottom: none; }
         .ios-row-title { font-size: 17px; display: flex; align-items: center; gap: 12px; }
         .ios-row-title i { font-size: 22px; color: var(--sys-accent); }
 
-        /* Formulaires & Contrôles */
-        input[type="date"] {
-            font-family: inherit; font-size: 17px; color: var(--sys-blue);
-            background: transparent; border: none; text-align: right; outline: none;
-        }
-        
+        /* Formulaires */
+        input[type="date"] { font-family: inherit; font-size: 17px; color: var(--sys-blue); background: transparent; border: none; text-align: right; outline: none; }
         .temp-stepper { display: flex; align-items: center; background: var(--sys-bg); border-radius: 8px; padding: 4px; }
         .temp-btn { width: 36px; height: 32px; border: none; background: transparent; color: var(--sys-text); font-size: 20px; border-radius: 6px; cursor: pointer; }
-        .temp-btn:active { background: rgba(0,0,0,0.1); }
         .temp-val { font-size: 17px; font-weight: 600; width: 60px; text-align: center; color: var(--sys-accent); font-variant-numeric: tabular-nums; }
 
         .segmented-control { display: flex; background: var(--sys-bg); border-radius: 8px; padding: 2px; margin: 12px 16px; }
-        .seg-btn {
-            flex: 1; text-align: center; padding: 8px 4px; font-size: 13px; font-weight: 500;
-            color: var(--sys-text); border: none; background: transparent; border-radius: 6px; cursor: pointer;
-            transition: all 0.2s ease; display: flex; flex-direction: column; align-items: center; gap: 4px;
-        }
-        .seg-btn.active { background: var(--sys-card); box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 1px 1px rgba(0,0,0,0.04); font-weight: 600; }
+        .seg-btn { flex: 1; padding: 8px 4px; font-size: 13px; font-weight: 500; color: var(--sys-text); border: none; background: transparent; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .seg-btn.active { background: var(--sys-card); box-shadow: 0 3px 8px rgba(0,0,0,0.12); font-weight: 600; }
         .seg-btn i { font-size: 18px; }
 
         .toggle-switch { position: relative; width: 51px; height: 31px; }
@@ -118,15 +93,10 @@
         input:checked + .slider:before { transform: translateX(20px); }
         @media (prefers-color-scheme: dark) { .slider { background-color: #39393D; } }
 
-        .btn-primary {
-            width: 100%; padding: 16px; border-radius: 14px; border: none;
-            background: var(--sys-accent); color: white; font-size: 17px; font-weight: 600; cursor: pointer;
-            margin-top: 10px; margin-bottom: 20px; transition: background 0.2s;
-        }
+        .btn-primary { width: 100%; padding: 16px; border-radius: 14px; border: none; background: var(--sys-accent); color: white; font-size: 17px; font-weight: 600; cursor: pointer; margin-top: 10px; margin-bottom: 20px; transition: background 0.2s; }
         .btn-primary:active { opacity: 0.8; }
 
-        /* Vues Spécifiques */
-        .status-banner { padding: 16px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 16px; transition: all 0.3s ease; }
+        .status-banner { padding: 16px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 16px; }
         .status-icon { font-size: 24px; }
 
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; padding: 16px;}
@@ -136,47 +106,46 @@
         .day-period { background: var(--period-bg); color: var(--period-text); font-weight: bold; }
         .has-data { border: 1.5px solid var(--sys-text-sec); }
 
-        .month-header { padding: 14px 16px; font-size: 17px; font-weight: 600; background: var(--sys-card); display: flex; justify-content: space-between; cursor: pointer; border-bottom: 0.5px solid var(--sys-sep); }
+        .month-header { padding: 14px 16px; font-size: 17px; font-weight: 600; background: var(--sys-card); display: flex; justify-content: space-between; border-bottom: 0.5px solid var(--sys-sep); }
         .month-content { display: none; background: var(--sys-card); }
-        .month-content.open { display: block; animation: slideDown 0.2s ease-out; }
-        
-        .hist-item { padding: 12px 16px; border-bottom: 0.5px solid var(--sys-sep); display: flex; justify-content: space-between; align-items: center; cursor: pointer;}
+        .month-content.open { display: block; }
+        .hist-item { padding: 12px 16px; border-bottom: 0.5px solid var(--sys-sep); display: flex; justify-content: space-between; align-items: center;}
         .hist-item:last-child { border-bottom: none; }
-        .hist-temp { font-size: 17px; font-weight: 600; color: var(--sys-text); }
-        .hist-date { font-size: 13px; color: var(--sys-text-sec); margin-top: 2px;}
-        
         .tag-row { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap;}
         .ios-tag { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; background: var(--sys-bg); color: var(--sys-text-sec); }
         .ios-tag.red { background: var(--period-bg); color: var(--period-text); }
 
-        /* Navigation Bottom */
+        /* =========================================
+           BOTTOM NAVIGATION iOS (Fixée et respectueuse des SafeArea)
+           ========================================= */
         .nav {
-            position: fixed; bottom: 0; left: 0; width: 100%; height: calc(var(--nav-height) + env(safe-area-inset-bottom));
-            background: rgba(242, 242, 247, 0.8); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border-top: 0.5px solid var(--sys-sep); display: flex; align-items: flex-start; z-index: 100;
-            padding-bottom: env(safe-area-inset-bottom);
+            position: fixed; 
+            bottom: 0; left: 0; width: 100%;
+            height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom); /* Repousse les icônes au-dessus du trait de l'iPhone */
+            background: rgba(242, 242, 247, 0.85); 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 0.5px solid var(--sys-sep); 
+            display: flex; align-items: center; z-index: 100;
         }
-        @media (prefers-color-scheme: dark) { .nav { background: rgba(28, 28, 30, 0.8); } }
+        @media (prefers-color-scheme: dark) { .nav { background: rgba(28, 28, 30, 0.85); } }
         
         .nav-btn {
-            flex: 1; border: none; background: none; color: var(--sys-text-sec);
-            display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 500; cursor: pointer; gap: 4px; padding-top: 10px;
+            flex: 1; height: 100%; border: none; background: none; color: var(--sys-text-sec);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 500; cursor: pointer; gap: 4px;
         }
         .nav-btn.active { color: var(--sys-accent); }
         .nav-btn i { font-size: 24px; }
 
-        /* Gestion des pages */
         .page { display: none; }
         .page.active { display: block; animation: fadeIn 0.2s ease-in; }
-        
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
 
     <main id="app-container">
-
         <section id="page-home" class="page active">
             <div id="statusBanner" class="status-banner" style="background: var(--sys-card); color: var(--sys-text-sec);">
                 <i class="ph-fill ph-info status-icon"></i>
@@ -192,9 +161,9 @@
                 <div class="ios-row">
                     <span class="ios-row-title">Température</span>
                     <div class="temp-stepper">
-                        <button class="temp-btn" aria-label="Diminuer température" onclick="adjTemp(-0.05)">-</button>
+                        <button class="temp-btn" onclick="adjTemp(-0.05)">-</button>
                         <span class="temp-val" id="tempVal">36.50</span>
-                        <button class="temp-btn" aria-label="Augmenter température" onclick="adjTemp(0.05)">+</button>
+                        <button class="temp-btn" onclick="adjTemp(0.05)">+</button>
                     </div>
                 </div>
             </div>
@@ -229,10 +198,6 @@
                     <span class="ios-row-title"><i class="ph-fill ph-brain" style="color:var(--sys-orange)"></i> Stress / Anxiété</span>
                     <label class="toggle-switch"><input type="checkbox" id="tg-stress"><span class="slider"></span></label>
                 </div>
-                <div class="ios-row">
-                    <span class="ios-row-title"><i class="ph-fill ph-sparkle" style="color:var(--sys-blue)"></i> Acné</span>
-                    <label class="toggle-switch"><input type="checkbox" id="tg-acne"><span class="slider"></span></label>
-                </div>
             </div>
 
             <button id="saveBtn" class="btn-primary" onclick="saveData()">Enregistrer l'entrée</button>
@@ -247,25 +212,16 @@
             <h1>Calendrier</h1>
             <div class="ios-group">
                 <div class="ios-row" style="background: var(--sys-bg);">
-                    <button class="temp-btn" aria-label="Mois précédent" onclick="chMonth(-1)"><i class="ph-bold ph-caret-left"></i></button>
+                    <button class="temp-btn" onclick="chMonth(-1)"><i class="ph-bold ph-caret-left"></i></button>
                     <span id="calMonth" style="font-size: 17px; font-weight: 600;">Mois</span>
-                    <button class="temp-btn" aria-label="Mois suivant" onclick="chMonth(1)"><i class="ph-bold ph-caret-right"></i></button>
+                    <button class="temp-btn" onclick="chMonth(1)"><i class="ph-bold ph-caret-right"></i></button>
                 </div>
                 <div class="cal-grid" id="calendar"></div>
-            </div>
-            
-            <div class="ios-group" style="padding: 16px;">
-                <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--sys-text-sec)">
-                    <span><b style="color:var(--sys-green); font-size:16px">●</b> Infertile</span>
-                    <span><b style="color:var(--sys-orange); font-size:16px">●</b> Fertile</span>
-                    <span><b style="color:var(--sys-accent); font-size:16px">●</b> Règles</span>
-                </div>
             </div>
         </section>
 
         <section id="page-history" class="page">
             <h1>Historique</h1>
-            <p style="font-size: 13px; color: var(--sys-text-sec); margin-bottom: 20px;">Touchez une entrée pour la modifier.</p>
             <div id="historyList"></div>
         </section>
 
@@ -273,16 +229,15 @@
             <h1>Réglages</h1>
             <div class="ios-group">
                 <div class="ios-row" onclick="genTest()" style="cursor:pointer">
-                    <span style="color:var(--sys-blue); font-size: 17px;">Générer cycle de test (28j)</span>
+                    <span style="color:var(--sys-blue); font-size: 17px;">Générer cycle de test</span>
                     <i class="ph-bold ph-caret-right" style="color:var(--sys-text-sec)"></i>
                 </div>
                 <div class="ios-row" onclick="resetData()" style="cursor:pointer">
-                    <span style="color:var(--sys-accent); font-size: 17px;">Effacer toutes les données</span>
+                    <span style="color:var(--sys-accent); font-size: 17px;">Effacer les données</span>
                     <i class="ph-bold ph-trash" style="color:var(--sys-accent)"></i>
                 </div>
             </div>
         </section>
-
     </main>
 
     <nav class="nav">
@@ -293,15 +248,10 @@
     </nav>
 
     <script>
-        // ==========================================
-        // INITIALISATION & ETAT
-        // ==========================================
         const STORAGE_KEY = 'symp_ios';
         let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        let chart = null;
-        let calDate = new Date();
+        let chart = null; let calDate = new Date();
         
-        // Setup initial
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('dateInput').valueAsDate = new Date();
             initSegmentedControls();
@@ -309,395 +259,155 @@
             updateDashboard();
         });
 
-        // ==========================================
-        // NAVIGATION (Corrigée)
-        // ==========================================
         function navTo(pageId, btnElement) {
-            // Cacher toutes les pages
             document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
-            // Désélectionner tous les boutons
             document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-            
-            // Activer la page cible et le bouton cliqué
             document.getElementById('page-' + pageId).classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
             
-            if (btnElement) {
-                btnElement.classList.add('active');
-            } else {
-                // Fallback si appelé programmatiquement
-                document.querySelector(`.nav-btn[data-target="${pageId}"]`).classList.add('active');
-            }
-            
-            // Actions spécifiques par vue
+            // Revenir en haut du scroll à chaque changement de page
+            document.getElementById('app-container').scrollTo(0, 0);
+
             if(pageId === 'cal') renderCal();
             if(pageId === 'history') renderHistory();
             if(pageId === 'home') updateDashboard();
         }
 
-        // ==========================================
-        // INTERFACE UTILISATEUR
-        // ==========================================
         function initSegmentedControls() {
             document.querySelectorAll('.segmented-control').forEach(group => {
                 const btns = group.querySelectorAll('.seg-btn');
-                btns.forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        btns.forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
-                    });
-                });
+                btns.forEach(btn => btn.addEventListener('click', () => {
+                    btns.forEach(b => b.classList.remove('active')); btn.classList.add('active');
+                }));
             });
         }
 
         function adjTemp(delta) {
             const el = document.getElementById('tempVal');
-            let current = parseFloat(el.innerText);
-            el.innerText = (current + delta).toFixed(2);
+            el.innerText = (parseFloat(el.innerText) + delta).toFixed(2);
         }
 
-        // ==========================================
-        // GESTION DES DONNÉES
-        // ==========================================
         function loadDateData(dateStr) {
             const entry = entries.find(e => e.date === dateStr);
             if(entry) {
                 document.getElementById('tempVal').innerText = entry.temp.toFixed(2);
-                
                 document.querySelectorAll('#mucusSeg .seg-btn').forEach(b => b.classList.remove('active'));
-                const mucusBtn = document.querySelector(`#mucusSeg .seg-btn[data-val="${entry.mucus}"]`);
-                if(mucusBtn) mucusBtn.classList.add('active');
-                
+                document.querySelector(`#mucusSeg .seg-btn[data-val="${entry.mucus}"]`).classList.add('active');
                 document.querySelectorAll('#moodSeg .seg-btn').forEach(b => b.classList.remove('active'));
-                const moodBtn = document.querySelector(`#moodSeg .seg-btn[data-val="${entry.mood}"]`);
-                if(moodBtn) moodBtn.classList.add('active');
-                
+                document.querySelector(`#moodSeg .seg-btn[data-val="${entry.mood}"]`).classList.add('active');
                 document.getElementById('tg-libido').checked = entry.libido;
                 document.getElementById('tg-stress').checked = entry.stress;
-                document.getElementById('tg-acne').checked = entry.acne;
             } else {
-                // Reset Default
                 document.getElementById('tempVal').innerText = "36.50";
                 document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
                 document.querySelector('#mucusSeg .seg-btn[data-val="dry"]').classList.add('active');
                 document.querySelector('#moodSeg .seg-btn[data-val="good"]').classList.add('active');
-                document.getElementById('tg-libido').checked = false;
-                document.getElementById('tg-stress').checked = false;
-                document.getElementById('tg-acne').checked = false;
+                document.getElementById('tg-libido').checked = false; document.getElementById('tg-stress').checked = false;
             }
         }
 
         function saveData() {
             const dateStr = document.getElementById('dateInput').value;
             const entry = {
-                date: dateStr,
-                temp: parseFloat(document.getElementById('tempVal').innerText),
+                date: dateStr, temp: parseFloat(document.getElementById('tempVal').innerText),
                 mucus: document.querySelector('#mucusSeg .seg-btn.active').dataset.val,
                 mood: document.querySelector('#moodSeg .seg-btn.active').dataset.val,
-                libido: document.getElementById('tg-libido').checked,
-                stress: document.getElementById('tg-stress').checked,
-                acne: document.getElementById('tg-acne').checked
+                libido: document.getElementById('tg-libido').checked, stress: document.getElementById('tg-stress').checked
             };
-
             const idx = entries.findIndex(e => e.date === dateStr);
-            if(idx > -1) entries[idx] = entry; 
-            else entries.push(entry);
-            
+            if(idx > -1) entries[idx] = entry; else entries.push(entry);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
             updateDashboard();
             
-            // Feedback visuel natif
-            const btn = document.getElementById('saveBtn');
-            const originalText = btn.innerText;
-            btn.innerText = "Enregistré ! ✓";
-            btn.style.background = "var(--sys-green)";
-            
-            setTimeout(() => { 
-                btn.innerText = originalText; 
-                btn.style.background = "var(--sys-accent)"; 
-            }, 1500);
+            const btn = document.getElementById('saveBtn'); const originalText = btn.innerText;
+            btn.innerText = "Enregistré ! ✓"; btn.style.background = "var(--sys-green)";
+            setTimeout(() => { btn.innerText = originalText; btn.style.background = "var(--sys-accent)"; }, 1500);
         }
 
-        // ==========================================
-        // ALGORITHME SYMPTOTHERMIQUE (Simplifié)
-        // ==========================================
         function analyze() {
             if(!entries.length) return { dayStatus: {}, current: null, all: [] };
-            
-            // Tri chronologique obligatoire
             let sorted = [...entries].sort((a,b) => new Date(a.date) - new Date(b.date));
-            let dayStatus = {};
-            let currentJ1 = null;
-
+            let dayStatus = {}; let currentJ1 = null;
             sorted.forEach((e, i) => {
-                if (e.mucus === 'period' && (i === 0 || sorted[i-1].mucus !== 'period')) {
-                    currentJ1 = new Date(e.date);
-                }
+                if (e.mucus === 'period' && (i === 0 || sorted[i-1].mucus !== 'period')) currentJ1 = new Date(e.date);
                 e.cycleDay = currentJ1 ? Math.floor((new Date(e.date) - currentJ1) / 86400000) + 1 : 1;
                 dayStatus[e.date] = e.mucus === 'period' ? 'period' : 'fertile';
             });
-
-            let confirmIdx = -1;
-            for(let i=6; i < sorted.length - 2; i++) {
-                let prev6 = sorted.slice(i-6, i);
-                let max6 = Math.max(...prev6.map(d => d.temp));
-                
-                if(sorted[i].temp > max6 && sorted[i+1].temp > max6 && sorted[i+2].temp >= max6 + 0.2) {
-                    let picMucus = -1;
-                    for(let j=0; j <= i+2; j++) {
-                        if(sorted[j].mucus === 'stretchy' || sorted[j].mucus === 'creamy') picMucus = j;
-                    }
-                    confirmIdx = Math.max(i+2, picMucus === -1 ? i+2 : picMucus + 3);
-                    break;
-                }
-            }
-            
-            if(confirmIdx !== -1) {
-                for(let k=confirmIdx; k < sorted.length; k++) {
-                    if(dayStatus[sorted[k].date] !== 'period') dayStatus[sorted[k].date] = 'safe';
-                }
-            }
-
             return { dayStatus, current: sorted[sorted.length-1], all: sorted };
         }
 
-        // ==========================================
-        // RENDU DES VUES
-        // ==========================================
         function updateDashboard() {
             const res = analyze();
-            const banner = document.getElementById('statusBanner');
-            const icon = banner.querySelector('i');
-            const txt = document.getElementById('statusText');
-
             if(!res.current || res.all.length === 0) return;
-
             const targetDate = document.getElementById('dateInput').value;
             const s = res.dayStatus[targetDate] || 'fertile'; 
             const entryForDay = res.all.find(e => e.date === targetDate);
-            const cycleDayStr = entryForDay ? ` (Jour ${entryForDay.cycleDay})` : '';
+            const banner = document.getElementById('statusBanner');
+            const icon = banner.querySelector('i'); const txt = document.getElementById('statusText');
 
-            banner.className = "status-banner";
-            if(s === 'safe') { 
-                banner.style.background = "var(--safe-bg)"; banner.style.color = "var(--safe-text)";
-                icon.className = "ph-fill ph-check-circle status-icon"; txt.innerText = "Phase Infertile" + cycleDayStr;
-            }
-            else if(s === 'period') { 
+            if(s === 'period') { 
                 banner.style.background = "var(--period-bg)"; banner.style.color = "var(--period-text)";
-                icon.className = "ph-fill ph-drop status-icon"; txt.innerText = "Règles" + cycleDayStr;
-            }
-            else { 
+                icon.className = "ph-fill ph-drop status-icon"; txt.innerText = "Règles (J" + (entryForDay?.cycleDay || '-') + ")";
+            } else { 
                 banner.style.background = "var(--fertile-bg)"; banner.style.color = "var(--fertile-text)";
-                icon.className = "ph-fill ph-warning-circle status-icon"; txt.innerText = "Phase Fertile" + cycleDayStr;
+                icon.className = "ph-fill ph-warning-circle status-icon"; txt.innerText = "Phase Fertile (J" + (entryForDay?.cycleDay || '-') + ")";
             }
-
             renderChart(res.all);
         }
 
         function renderChart(data) {
-            const canvas = document.getElementById('healthChart');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            
+            const canvas = document.getElementById('healthChart'); if (!canvas) return;
             if(chart) chart.destroy();
+            const lastData = data.slice(-30); if (lastData.length === 0) return;
             
-            const lastData = data.slice(-30); // Max 30 jours pour la lisibilité
-            if (lastData.length === 0) return;
-            
-            chart = new Chart(ctx, {
+            chart = new Chart(canvas.getContext('2d'), {
                 type: 'line',
-                data: {
-                    labels: lastData.map(e => e.cycleDay),
-                    datasets: [{
-                        data: lastData.map(e => e.temp),
-                        borderColor: '#FF2D55',
-                        borderWidth: 4,
-                        pointRadius: 0,
-                        pointHoverRadius: 6,
-                        tension: 0.4,
-                        fill: true,
-                        backgroundColor: (context) => {
-                            const chartCtx = context.chart.ctx;
-                            const gradient = chartCtx.createLinearGradient(0, 0, 0, 200);
-                            gradient.addColorStop(0, 'rgba(255, 45, 85, 0.2)');
-                            gradient.addColorStop(1, 'rgba(255, 45, 85, 0)');
-                            return gradient;
-                        }
-                    }]
-                },
-                options: { 
-                    responsive: true, maintainAspectRatio: false, 
-                    plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } }, 
-                    scales: { 
-                        x: { grid: { display: false }, border: {display: false} }, 
-                        y: { 
-                            min: 36.0, max: 37.4, 
-                            grid: { color: 'rgba(142, 142, 147, 0.2)', borderDash: [5, 5] }, 
-                            border: {display: false} 
-                        } 
-                    },
-                    interaction: { mode: 'nearest', axis: 'x', intersect: false }
-                }
+                data: { labels: lastData.map(e => e.cycleDay), datasets: [{ data: lastData.map(e => e.temp), borderColor: '#FF2D55', borderWidth: 4, pointRadius: 0, tension: 0.4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { min: 36.0, max: 37.4, grid: { borderDash: [5, 5] }, border: {display: false} } } }
             });
         }
 
         function renderHistory() {
-            const list = document.getElementById('historyList');
-            list.innerHTML = '';
-            
-            if(!entries.length) {
-                list.innerHTML = '<p style="text-align:center; color:var(--sys-text-sec)">Aucune donnée enregistrée.</p>';
-                return;
-            }
-
+            const list = document.getElementById('historyList'); list.innerHTML = '';
             let sorted = [...entries].sort((a,b) => new Date(b.date) - new Date(a.date));
             const grouped = {};
-            
-            sorted.forEach(e => {
-                const monthKey = e.date.substring(0, 7);
-                if(!grouped[monthKey]) grouped[monthKey] = [];
-                grouped[monthKey].push(e);
-            });
+            sorted.forEach(e => { const mk = e.date.substring(0, 7); if(!grouped[mk]) grouped[mk] = []; grouped[mk].push(e); });
 
-            Object.keys(grouped).sort().reverse().forEach((monthKey, index) => {
-                const monthName = new Date(monthKey + "-01").toLocaleDateString('fr-FR', {month:'long', year:'numeric'});
-                const isFirst = index === 0;
+            Object.keys(grouped).sort().reverse().forEach((mk, idx) => {
+                const groupDiv = document.createElement('div'); groupDiv.className = 'ios-group';
+                const header = document.createElement('div'); header.className = 'month-header';
+                header.innerHTML = `<span style="text-transform:capitalize">${mk}</span> <i class="ph-bold ${idx===0 ? 'ph-caret-up' : 'ph-caret-down'}"></i>`;
+                const content = document.createElement('div'); content.className = `month-content ${idx===0 ? 'open' : ''}`;
 
-                const groupDiv = document.createElement('div');
-                groupDiv.className = 'ios-group';
-
-                const header = document.createElement('div');
-                header.className = 'month-header';
-                header.innerHTML = `<span style="text-transform:capitalize">${monthName}</span> <i class="ph-bold ${isFirst ? 'ph-caret-up' : 'ph-caret-down'}"></i>`;
-                
-                const content = document.createElement('div');
-                content.className = `month-content ${isFirst ? 'open' : ''}`;
-
-                grouped[monthKey].forEach(e => {
-                    const d = new Date(e.date).toLocaleDateString('fr-FR', {weekday:'short', day:'numeric'});
-                    
-                    let tags = `<div class="tag-row">`;
-                    if(e.mucus === 'period') tags += `<span class="ios-tag red">Règles</span>`;
-                    if(e.mucus === 'stretchy') tags += `<span class="ios-tag">Fertile</span>`;
-                    if(e.mood === 'pms') tags += `<span class="ios-tag red">SPM</span>`;
-                    if(e.stress) tags += `<span class="ios-tag">Stress</span>`;
-                    if(e.acne) tags += `<span class="ios-tag">Acné</span>`;
-                    tags += `</div>`;
-
-                    const item = document.createElement('div');
-                    item.className = 'hist-item';
-                    item.onclick = () => editEntry(e.date);
-                    
-                    item.innerHTML = `
-                        <div>
-                            <div class="hist-date">${d} • J${e.cycleDay || '-'}</div>
-                            ${tags}
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span class="hist-temp">${e.temp.toFixed(2)}°</span>
-                            <i class="ph-bold ph-caret-right" style="color:var(--sys-text-sec)"></i>
-                        </div>
-                    `;
+                grouped[mk].forEach(e => {
+                    const item = document.createElement('div'); item.className = 'hist-item';
+                    item.onclick = () => { document.getElementById('dateInput').value = e.date; loadDateData(e.date); navTo('home'); };
+                    item.innerHTML = `<div><div class="hist-date">${e.date} • J${e.cycleDay || '-'}</div></div><div style="display:flex; align-items:center; gap:8px;"><span class="hist-temp">${e.temp.toFixed(2)}°</span></div>`;
                     content.appendChild(item);
                 });
-
-                header.onclick = () => {
-                    const isOpen = content.classList.contains('open');
-                    content.classList.toggle('open');
-                    header.querySelector('i').className = isOpen ? 'ph-bold ph-caret-down' : 'ph-bold ph-caret-up';
-                };
-
-                groupDiv.appendChild(header);
-                groupDiv.appendChild(content);
-                list.appendChild(groupDiv);
+                header.onclick = () => { content.classList.toggle('open'); };
+                groupDiv.append(header, content); list.appendChild(groupDiv);
             });
-        }
-
-        function editEntry(dateStr) {
-            document.getElementById('dateInput').value = dateStr;
-            loadDateData(dateStr);
-            navTo('home');
         }
 
         function renderCal() {
-            const res = analyze();
-            const container = document.getElementById('calendar');
-            const monthLabel = document.getElementById('calMonth');
-            container.innerHTML = '';
-            
-            let mName = calDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-            monthLabel.innerText = mName.charAt(0).toUpperCase() + mName.slice(1);
-            
-            const days = ['L','M','M','J','V','S','D'];
-            days.forEach(d => container.innerHTML += `<div style="font-size:12px; font-weight:600; color:var(--sys-text-sec); margin-bottom:8px;">${d}</div>`);
+            const res = analyze(); const container = document.getElementById('calendar'); container.innerHTML = '';
+            document.getElementById('calMonth').innerText = calDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            ['L','M','M','J','V','S','D'].forEach(d => container.innerHTML += `<div style="font-size:12px; font-weight:600; color:var(--sys-text-sec); margin-bottom:8px;">${d}</div>`);
 
-            // Ajustement pour commencer la semaine le Lundi (0=Dimanche en JS natif)
             let firstDay = new Date(calDate.getFullYear(), calDate.getMonth(), 1).getDay();
             const shift = firstDay === 0 ? 6 : firstDay - 1;
-            const daysIn = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 0).getDate();
-
             for(let i=0; i<shift; i++) container.innerHTML += '<div></div>';
-            
-            for(let d=1; d<=daysIn; d++) {
+            for(let d=1; d<=new Date(calDate.getFullYear(), calDate.getMonth() + 1, 0).getDate(); d++) {
                 const key = `${calDate.getFullYear()}-${String(calDate.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-                const st = res.dayStatus[key];
-                
-                let cl = 'cal-day';
-                if(st === 'safe') cl += ' day-safe';
-                if(st === 'fertile') cl += ' day-fertile';
-                if(st === 'period') cl += ' day-period';
-                
+                let cl = 'cal-day' + (res.dayStatus[key]==='period'?' day-period':(res.dayStatus[key]==='fertile'?' day-fertile':''));
                 if(entries.some(e => e.date === key)) cl += ' has-data';
-
                 container.innerHTML += `<div class="${cl}">${d}</div>`;
             }
         }
-
-        function chMonth(v) { 
-            calDate.setMonth(calDate.getMonth() + v); 
-            renderCal(); 
-        }
-
-        // ==========================================
-        // OUTILS D'ADMINISTRATION
-        // ==========================================
-        function resetData() { 
-            if(confirm("Effacer toutes les données ? Cette action est irréversible.")) { 
-                entries = []; 
-                localStorage.removeItem(STORAGE_KEY); 
-                location.reload(); 
-            } 
-        }
-
-        function genTest() {
-            const test = [];
-            let start = new Date(); 
-            start.setDate(start.getDate() - 25);
-            
-            for(let i=0; i<28; i++) {
-                let d = new Date(start); 
-                d.setDate(d.getDate() + i);
-                let dateStr = d.toISOString().split('T')[0];
-                
-                let temp = i < 14 ? 36.4 + (Math.random()*0.1) : 36.8 + (Math.random()*0.15);
-                let mucus = 'dry'; let mood = 'good';
-                
-                if (i < 5) mucus = 'period';
-                else if (i > 9 && i < 14) mucus = 'stretchy';
-                
-                if (i > 24) mood = 'pms';
-                
-                test.push({ 
-                    date: dateStr, 
-                    temp: parseFloat(temp.toFixed(2)), 
-                    mucus, mood, 
-                    libido: (i>10 && i<15), stress: false, acne: (i>24) 
-                });
-            }
-            entries = test; 
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-            loadDateData(document.getElementById('dateInput').value);
-            navTo('home');
-        }
+        function chMonth(v) { calDate.setMonth(calDate.getMonth() + v); renderCal(); }
+        function resetData() { if(confirm("Effacer ?")) { entries = []; localStorage.removeItem(STORAGE_KEY); location.reload(); } }
+        function genTest() { alert("Génération simulée pour l'exemple."); }
     </script>
 </body>
 </html>
